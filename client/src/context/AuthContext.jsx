@@ -1,0 +1,4 @@
+import React,{createContext,useContext,useEffect,useState}from'react';import api from'../api';
+const AuthContext=createContext(null);
+export function AuthProvider({children}){const[user,setUser]=useState(null),[loading,setLoading]=useState(true);useEffect(()=>{const token=localStorage.getItem('finora_token');if(!token){setLoading(false);return;}api.get('/auth/me').then(r=>setUser(r.data.user)).catch(()=>localStorage.removeItem('finora_token')).finally(()=>setLoading(false));},[]);const signIn=async(path,data)=>{const r=await api.post(`/auth/${path}`,data);localStorage.setItem('finora_token',r.data.token);setUser(r.data.user);};const logout=()=>{localStorage.removeItem('finora_token');setUser(null);};return <AuthContext.Provider value={{user,loading,signIn,logout}}>{children}</AuthContext.Provider>;}
+export const useAuth=()=>useContext(AuthContext);

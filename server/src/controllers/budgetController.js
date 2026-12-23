@@ -1,0 +1,3 @@
+import Budget from '../models/Budget.js';
+export async function listBudgets(req,res){const month=req.query.month||new Date().toISOString().slice(0,7);res.json(await Budget.find({user:req.user._id,month}).sort({category:1}));}
+export async function saveBudget(req,res){const {month,category,limit}=req.body;if(!/^\d{4}-\d{2}$/.test(month||'')||!category||!Number.isFinite(Number(limit))||Number(limit)<=0)return res.status(400).json({message:'Valid month, category and budget limit are required'});const budget=await Budget.findOneAndUpdate({user:req.user._id,month,category},{user:req.user._id,month,category,limit:Number(limit)},{upsert:true,new:true,runValidators:true});res.json(budget);}
